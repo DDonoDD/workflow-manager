@@ -38,7 +38,7 @@ public UserResponseDTO getUserById(@PathVariable Long id) {
 }
 
     @PostMapping("/api/users")
-public UserResponseDTO createUser(@Valid@RequestBody UserRequestDTO userRequest) {
+public UserResponseDTO createUser(@Valid @RequestBody UserRequestDTO userRequest) {
     return userService.createUser(userRequest);
 }
 
