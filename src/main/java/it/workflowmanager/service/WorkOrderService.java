@@ -1,7 +1,11 @@
 package it.workflowmanager.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import it.workflowmanager.entity.WorkOrder;
@@ -22,6 +26,8 @@ public class WorkOrderService {
         this.workOrderRepository = workOrderRepository;
         this.customerRepository = customerRepository;
     }
+
+    // CRUD
 
     public List<WorkOrder> getAllWorkOrders() {
         return workOrderRepository.findAll();
@@ -70,5 +76,79 @@ public class WorkOrderService {
     public void deleteWorkOrder(Long id) {
         WorkOrder workOrder = getWorkOrderById(id);
         workOrderRepository.delete(workOrder);
+    }
+
+    // RICERCHE E FILTRI
+
+    public List<WorkOrder> searchByOrderNumber(String orderNumber) {
+        return workOrderRepository.findByOrderNumberContainingIgnoreCase(orderNumber);
+    }
+
+    public List<WorkOrder> getWorkOrdersByStatus(String status) {
+        return workOrderRepository.findByStatusIgnoreCase(status);
+    }
+
+    public List<WorkOrder> getWorkOrdersByCustomer(Long customerId) {
+        return workOrderRepository.findByCustomer_Id(customerId);
+    }
+
+    public List<WorkOrder> getWorkOrdersByOrderDateRange(
+            LocalDate startDate, LocalDate endDate) {
+        return workOrderRepository.findByOrderDateBetween(startDate, endDate);
+    }
+
+    public List<WorkOrder> getWorkOrdersByDeliveryDateRange(
+            LocalDate startDate, LocalDate endDate) {
+        return workOrderRepository.findByDeliveryDateBetween(startDate, endDate);
+    }
+
+    public List<WorkOrder> getWorkOrdersByStatusAndCustomer(
+            String status, Long customerId) {
+        return workOrderRepository.findByStatusIgnoreCaseAndCustomer_Id(status, customerId);
+    }
+
+    public List<WorkOrder> getWorkOrdersWithMinimumAmount(BigDecimal amount) {
+        return workOrderRepository.findByTotalAmountGreaterThanEqual(amount);
+    }
+
+    // ORDINAMENTO DINAMICO
+
+    public List<WorkOrder> getWorkOrdersSorted(
+            String sortBy, String direction) {
+
+        Set<String> allowedFields = Set.of(
+                "orderNumber",
+                "orderDate",
+                "deliveryDate",
+                "status",
+                "totalAmount"
+        );
+
+        if (!allowedFields.contains(sortBy)) {
+            sortBy = "orderDate";
+        }
+
+        Sort.Direction sortDirection =
+                "asc".equalsIgnoreCase(direction)
+                        ? Sort.Direction.ASC
+                        : Sort.Direction.DESC;
+
+        Sort sort = Sort.by(sortDirection, sortBy);
+
+        return workOrderRepository.findAll(sort);
+    }
+
+    // AGGREGAZIONI
+
+    public long countWorkOrdersByStatus(String status) {
+        return workOrderRepository.countByStatusIgnoreCase(status);
+    }
+
+    public BigDecimal getTotalOrderAmount() {
+        return workOrderRepository.calculateTotalOrderAmount();
+    }
+
+    public BigDecimal getTotalAmountByStatus(String status) {
+        return workOrderRepository.calculateTotalAmountByStatus(status);
     }
 }

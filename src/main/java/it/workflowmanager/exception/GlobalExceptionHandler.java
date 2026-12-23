@@ -1,4 +1,3 @@
-
 package it.workflowmanager.exception;
 
 import java.time.LocalDateTime;
@@ -38,6 +37,30 @@ public class GlobalExceptionHandler {
         return new ErrorResponseDTO(
                 404,
                 "Not Found",
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponseDTO handleIllegalArgument(IllegalArgumentException ex) {
+
+        return new ErrorResponseDTO(
+                400,
+                "Bad Request",
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
+    }
+
+    @ExceptionHandler(ExternalApiException.class)
+    @ResponseStatus(HttpStatus.BAD_GATEWAY)
+    public ErrorResponseDTO handleExternalApiError(ExternalApiException ex) {
+
+        return new ErrorResponseDTO(
+                502,
+                "Bad Gateway",
                 ex.getMessage(),
                 LocalDateTime.now()
         );
