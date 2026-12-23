@@ -1,10 +1,13 @@
 package it.workflowmanager.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import it.workflowmanager.entity.enums.Role;
 
 @Entity
 @Table(name = "users")
@@ -82,4 +85,16 @@ public class User {
     public void setProfilePhoto(String profilePhoto) {
         this.profilePhoto = profilePhoto;
     }
+
+    @Enumerated(EnumType.STRING)
+    private Role role = Role.OPERATOR;
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
 }
