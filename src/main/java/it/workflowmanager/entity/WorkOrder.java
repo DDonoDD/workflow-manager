@@ -23,6 +23,7 @@ public class WorkOrder {
     private String orderNumber;
     private LocalDate orderDate;
     private LocalDate deliveryDate;
+    private Integer workingDays;
     private String status;
     private BigDecimal totalAmount;
 
@@ -68,6 +69,14 @@ public class WorkOrder {
 
     public void setDeliveryDate(LocalDate deliveryDate) {
         this.deliveryDate = deliveryDate;
+    }
+
+    public Integer getWorkingDays() {
+        return workingDays;
+    }
+
+    public void setWorkingDays(Integer workingDays) {
+        this.workingDays = workingDays;
     }
 
     public String getStatus() {

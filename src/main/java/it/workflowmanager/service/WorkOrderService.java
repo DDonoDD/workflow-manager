@@ -19,12 +19,16 @@ public class WorkOrderService {
 
     private final WorkOrderRepository workOrderRepository;
     private final CustomerRepository customerRepository;
+    private final HolidayService holidayService;
 
     public WorkOrderService(
             WorkOrderRepository workOrderRepository,
-            CustomerRepository customerRepository) {
+            CustomerRepository customerRepository,
+            HolidayService holidayService) {
+
         this.workOrderRepository = workOrderRepository;
         this.customerRepository = customerRepository;
+        this.holidayService = holidayService;
     }
 
     // CRUD
@@ -49,6 +53,8 @@ public class WorkOrderService {
             workOrder.setCustomer(customer);
         }
 
+        calculateDeliveryDate(workOrder);
+
         return workOrderRepository.save(workOrder);
     }
 
@@ -58,7 +64,7 @@ public class WorkOrderService {
 
         workOrder.setOrderNumber(workOrderData.getOrderNumber());
         workOrder.setOrderDate(workOrderData.getOrderDate());
-        workOrder.setDeliveryDate(workOrderData.getDeliveryDate());
+        workOrder.setWorkingDays(workOrderData.getWorkingDays());
         workOrder.setStatus(workOrderData.getStatus());
         workOrder.setTotalAmount(workOrderData.getTotalAmount());
 
@@ -70,12 +76,39 @@ public class WorkOrderService {
             workOrder.setCustomer(customer);
         }
 
+        calculateDeliveryDate(workOrder);
+
         return workOrderRepository.save(workOrder);
     }
 
     public void deleteWorkOrder(Long id) {
         WorkOrder workOrder = getWorkOrderById(id);
         workOrderRepository.delete(workOrder);
+    }
+
+    // CALCOLO AUTOMATICO DATA DI CONSEGNA
+
+    private void calculateDeliveryDate(WorkOrder workOrder) {
+
+        LocalDate orderDate = workOrder.getOrderDate();
+        Integer workingDays = workOrder.getWorkingDays();
+
+        if (orderDate == null) {
+            throw new IllegalArgumentException(
+                    "La data dell'ordine è obbligatoria.");
+        }
+
+        if (workingDays == null) {
+            throw new IllegalArgumentException(
+                    "I giorni lavorativi sono obbligatori.");
+        }
+
+        LocalDate deliveryDate = holidayService.calculateDeliveryDate(
+                orderDate,
+                workingDays
+        );
+
+        workOrder.setDeliveryDate(deliveryDate);
     }
 
     // RICERCHE E FILTRI

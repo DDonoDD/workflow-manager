@@ -57,7 +57,8 @@ public class SecurityConfig {
                     "/api/products/**",
                     "/api/categories/**",
                     "/api/work-orders/**",
-                    "/api/order-items/**"
+                    "/api/order-items/**",
+                    "/api/quotes/**"
                 ).hasAnyRole("ADMIN", "MANAGER")
 
                 .requestMatchers(
