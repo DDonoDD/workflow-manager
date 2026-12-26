@@ -1,4 +1,3 @@
-
 package it.workflowmanager.dto;
 
 import java.math.BigDecimal;

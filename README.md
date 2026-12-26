@@ -1,180 +1,114 @@
 # WorkFlow Manager
 
-WorkFlow Manager è un'applicazione backend sviluppata con Spring Boot e PostgreSQL per la gestione di clienti, prodotti, materiali, ordini di lavorazione e preventivi all'interno di un'attività di lavorazione galvanica.
+Ho realizzato questo backend per il progetto finale di Backend Programming di EPICODE. Ho scelto la galvanica perché è il settore in cui lavoro. Volevo seguire un ordine di un cliente, dalle lavorazioni sui singoli articoli fino al controllo qualità, e poter preparare un preventivo tenendo conto del prezzo dei metalli.
 
-L'applicazione mette a disposizione REST API, un sistema di autenticazione basato su JWT, autorizzazioni differenziate in base ai ruoli degli utenti e calcoli automatici per la generazione dei preventivi.
+Il progetto espone API REST. Per provarle uso la [collection Postman](./WorkFlow_Manager_Backend_API.postman_collection.json) inclusa nel repository.
 
-## Technologies
+## Avvio in locale
 
-- Java 21
-- Spring Boot 4.2.1
-- Spring Data JPA
-- Hibernate
-- PostgreSQL
-- Spring Security
-- JSON Web Token (JWT)
-- Maven
+Servono Java JDK 21 e PostgreSQL. Il progetto include il Maven Wrapper. Per scaricare le dipendenze e interrogare le API esterne serve una connessione a Internet.
 
-## Main Features
+In PowerShell scarico il progetto e apro la sua cartella.
 
-### User Management and Security
-
-- Registrazione e autenticazione degli utenti.
-- Generazione e validazione dei token JWT.
-- Crittografia delle password tramite BCrypt.
-- Controllo degli accessi basato sui ruoli.
-- Tre ruoli utente: ADMIN, MANAGER e OPERATOR.
-- Gestione del profilo utente e caricamento della foto profilo.
-
-### Customer Management
-
-- Registrazione e gestione dei clienti.
-- Ricerca dei clienti e controllo dei duplicati.
-
-### Product and Material Management
-
-- Gestione dei prodotti e delle categorie.
-- Gestione del catalogo dei materiali.
-- Validazione di SKU e categorie.
-
-### Work Order Management
-
-- Creazione, modifica ed eliminazione degli ordini di lavorazione.
-- Associazione degli ordini ai clienti.
-- Calcolo automatico delle date di consegna.
-- Filtri per stato, cliente e data.
-- Ordinamento dinamico dei risultati.
-- Statistiche sugli ordini e calcolo degli importi totali.
-
-### Quotation Management
-
-- Creazione e gestione dei preventivi.
-- Aggiunta e rimozione degli articoli dai preventivi.
-- Calcolo automatico dei costi dei materiali, della manodopera e dei costi aggiuntivi.
-- Margine di profitto configurabile.
-- Applicazione automatica di una maggiorazione del 13% sui costi dei metalli preziosi.
-- Emissione, accettazione e rifiuto dei preventivi.
-
-### Additional Features
-
-- Gestione delle notifiche.
-- Gestione delle lavorazioni e del controllo qualità.
-- Integrazione con API esterne per il recupero delle festività italiane e dei prezzi dei metalli preziosi.
-
-## Database
-
-L'applicazione utilizza PostgreSQL come database e Spring Data JPA per la gestione della persistenza dei dati.
-
-Il database comprende entità dedicate a utenti, clienti, prodotti, categorie, materiali, ordini di lavorazione, preventivi, notifiche e lavorazioni.
-
-Il modello delle lavorazioni implementa una struttura di ereditarietà utilizzando la strategia JOINED.
-
-## Requirements
-
-Prima di avviare l'applicazione, assicurarsi di avere installato:
-
-- Java JDK 21.
-- PostgreSQL.
-- Git (opzionale).
-
-## Database Configuration
-
-Creare un database PostgreSQL denominato:
-
-`workflow_manager`
-
-Configurare le credenziali di accesso al database utilizzando le variabili d'ambiente.
-
-L'applicazione richiede la seguente variabile:
-
-`DB_PASSWORD`
-
-La connessione al database è configurata nel file:
-
-`src/main/resources/application.properties`
-
-## Running the Application
-
-Clonare il repository:
-
-```bash
+```powershell
 git clone https://github.com/DDonoDD/workflow-manager.git
+Set-Location workflow-manager
 ```
 
-Aprire la cartella del progetto:
+In pgAdmin o psql, con una connessione al database di servizio `postgres`, creo il database una sola volta.
 
-```bash
-cd workflow-manager
+```sql
+CREATE DATABASE workflow_manager;
 ```
 
-Impostare la variabile d'ambiente contenente la password del database.
+La configurazione in [application.properties](./src/main/resources/application.properties) usa PostgreSQL su `localhost:5432` con utente `postgres`. Se uso un altro utente o una porta diversa, adatto la configurazione. Hibernate crea e aggiorna le tabelle all'avvio con `ddl-auto=update`.
 
-PowerShell:
+### Variabili d'ambiente
+
+| Variabile | A cosa serve |
+| --- | --- |
+| `DB_PASSWORD` | Password dell'utente PostgreSQL |
+| `JWT_SECRET` | Chiave in Base64 che il backend usa per firmare e verificare i token |
+
+Nella cartella del progetto eseguo questi comandi in una sola finestra PowerShell. Inserisco la password di PostgreSQL quando richiesto. Lo script genera una chiave locale se la variabile non è già impostata.
 
 ```powershell
-$env:DB_PASSWORD="your_database_password"
-```
-
-Avviare l'applicazione utilizzando Maven Wrapper:
-
-```powershell
+$dbPassword = Read-Host "Password PostgreSQL" -AsSecureString
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new("", $dbPassword).Password
+if (-not $env:JWT_SECRET) {
+    $key = New-Object byte[] 64
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    $rng.GetBytes($key)
+    $rng.Dispose()
+    $env:JWT_SECRET = [Convert]::ToBase64String($key)
+}
 .\mvnw.cmd spring-boot:run
 ```
 
-Il backend sarà disponibile localmente all'indirizzo:
+L'indirizzo di base è `http://localhost:8080`. Lascio aperto il terminale mentre uso Postman. Le variabili impostate così durano per la sessione PowerShell. Se cambio chiave devo rifare il login.
 
-`http://localhost:8080`
+## Prima prova con Postman
 
-## API Authentication
+Importo il JSON con **Import**. Le richieste sono divise per argomento e le invio singolarmente. Alcune eliminano dati e altre servono a mostrare come risponde il server a un errore.
 
-La maggior parte degli endpoint dell'applicazione richiede un token JWT valido.
+### Creazione degli utenti di prova
 
-Per accedere agli endpoint protetti:
+1. Su un database di prova vuoto apro **Authentication** e invio una volta **Register**, **Register Manager** e **Register Admin**. Le password negli esempi servono solo per la dimostrazione locale.
+2. Tutti e tre gli utenti nascono come `OPERATOR`. Per preparare gli altri due ruoli, mi collego al database locale `workflow_manager` e, solo per questi account appena creati, eseguo il seguente SQL.
 
-1. Registrare un utente oppure effettuare il login.
-2. Recuperare il token JWT.
-3. Inserire il token nell'header Authorization della richiesta.
+```sql
+UPDATE users SET role = 'ADMIN'
+WHERE email = 'admin@test.it' AND role = 'OPERATOR';
 
-Esempio:
+UPDATE users SET role = 'MANAGER'
+WHERE email = 'laura.manager@test.it' AND role = 'OPERATOR';
 
-```http
-Authorization: Bearer YOUR_JWT_TOKEN
+SELECT id, email, role FROM users
+WHERE email IN ('admin@test.it', 'laura.manager@test.it', 'mario.rossi@test.it');
 ```
 
-I permessi di accesso dipendono dal ruolo assegnato all'utente.
+3. Invio **Login Admin** e controllo che la risposta riporti `ADMIN`. Per cambiare utente uso **Login Manager** o **Login Operator**. Se il database contiene già account di prova, adeguo le credenziali agli utenti esistenti.
+4. Dopo il login Postman salva il JWT nella variabile del ruolo e in `active_token`. Le richieste protette usano automaticamente `Bearer {{active_token}}`. Il token dura un'ora. Per cambiare il ruolo di un altro utente posso usare **Change Role** come amministratore.
 
-## API Testing
+| Ruolo | Esempi di accesso |
+| --- | --- |
+| OPERATOR | Lavorazioni, materiali e materiali associati alle lavorazioni |
+| MANAGER | Anche clienti, categorie, prodotti, ordini, righe e preventivi |
+| ADMIN | Anche gestione degli utenti, cambio ruolo e caricamento della foto profilo |
 
-Le REST API possono essere testate utilizzando Postman.
+Per vedere la differenza tra i permessi provo **Get All Users** con un amministratore e poi con un operatore. Mi aspetto rispettivamente `200` e `403`. Una richiesta protetta senza token valido riceve `401`.
 
-Le richieste devono includere l'HTTP method appropriato, l'endpoint, il request body e il token di autenticazione, quando richiesto.
+### Un esempio di ordine
 
-## Project Structure
+1. Accedo come amministratore e creo un cliente, una categoria e un prodotto associato alla categoria.
+2. Con **Create Work Order** indico il cliente, la data e i giorni lavorativi. Il backend usa il calendario delle festività italiane di Nager.Date per calcolare la consegna.
+3. Con **Create Order Item** associo all'ordine un prodotto e una quantità. Il totale dipende dalle righe dell'ordine.
+4. In **Work Items** posso aggiungere una lavorazione galvanica con metallo e spessore oppure un controllo qualità con esito e nome dell'ispettore. In **Materials** e **Work Item Materials** gestisco i materiali e le quantità associate.
+5. In **Work Orders - Advanced Queries** posso filtrare per cliente, stato, date o importo, combinare stato e cliente, ordinare i risultati e vedere conteggi e totali.
 
-```text
-workflow-manager/
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── it/workflowmanager/
-│   │   │       ├── config/
-│   │   │       ├── controller/
-│   │   │       ├── service/
-│   │   │       ├── repository/
-│   │   │       ├── entity/
-│   │   │       ├── dto/
-│   │   │       ├── exception/
-│   │   │       └── integration/
-│   │   └── resources/
-│   │       └── application.properties
-│   └── test/
-├── uploads/
-├── pom.xml
-├── mvnw
-├── mvnw.cmd
-└── README.md
-```
+Gli ID numerici sono esempi. Prima di inviare una richiesta controllo nell'URL, nei parametri e nel corpo che gli ID corrispondano ai dati creati. Per le prove su un singolo utente, **Create User** salva il suo ID in `test_user_id`.
 
-## Author
+### Un esempio di preventivo
 
-Progetto realizzato come lavoro finale del percorso di studi in Computer Engineering and Artificial Intelligence presso EPICODE.
+1. Invio **Create Quote Draft** con un cliente esistente e una data di scadenza valida. Sono parametri nell'URL. Postman salva l'ID in `quote_id`.
+2. Aggiungo almeno una riga. **Add Gold Item** usa la quotazione esterna dell'oro. **Add Catalog Material** richiede un materiale presente in catalogo con unità di misura `g`. L'ultima riga inserita viene salvata in `quote_item_id`.
+3. Controllo il totale con **Get Quote After Item**. Posso cambiare il margine con **Recalculate Quote - 30% Margin** mentre il preventivo è in bozza.
+4. Invio **Issue Quote**. Per accettare il preventivo inserisco il suo ID in `quote_id_to_accept` e uso **Accept Quote**. Per provare **Reject Quote** preparo un secondo preventivo emesso e imposto `quote_id_to_reject`.
+
+Per oro e palladio il servizio salva il prezzo al grammo al momento della richiesta e applica una maggiorazione del **13%** al costo del metallo. Per i materiali di catalogo usa il costo registrato senza questa maggiorazione. Il costo industriale comprende anche manodopera, energia e costi aggiuntivi.
+
+Il margine predefinito è il **25% sul prezzo di vendita**. Ad esempio, con un costo industriale di 75 € il prezzo finale è 75 / 0,75 = 100 €.
+
+### Altre funzionalità
+
+- **Notifications** permette di consultare le notifiche, filtrare quelle da leggere e segnarle come lette.
+- **External APIs** contiene le richieste per festività, calcolo della consegna e quotazioni di oro e palladio.
+- **Profile Photo** permette all'amministratore di aggiornare la foto di un utente. Scelgo l'ID nell'URL e allego un JPG, PNG o WEBP nel campo `file` di **Body → form-data**. Uso un'immagine sotto i 5 MB perché anche la richiesta completa ha un limite di 5 MB. Il backend crea la cartella `uploads/profile-photos` al primo caricamento. Per vedere la foto aggiungo il percorso restituito all'indirizzo di base.
+
+## Organizzazione del codice
+
+Ho usato Spring Boot, Spring Data JPA, Hibernate e PostgreSQL. I controller ricevono le richieste, i service applicano le regole del gestionale e i repository accedono al database. I DTO definiscono i dati in ingresso e in uscita. Per la validazione uso Jakarta Validation. Il gestore centralizzato degli errori restituisce stato, descrizione, messaggio e data per gli errori gestiti, come dati non validi, risorse assenti e conflitti.
+
+Ho usato l'ereditarietà JPA con strategia `JOINED`. La classe `WorkItem` contiene i dati comuni. `PlatingWorkItem` aggiunge metallo e spessore, mentre `QualityControlWorkItem` aggiunge esito, ispettore e note.
+
+Spring Security gestisce l'accesso tramite JWT senza sessione sul server. Le password sono salvate come hash BCrypt.
