@@ -1,8 +1,8 @@
 # WorkFlow Manager
 
-WorkFlow Manager is a backend application developed with Spring Boot and PostgreSQL to manage customers, products, materials, work orders and quotations in a galvanic processing business.
+WorkFlow Manager è un'applicazione backend sviluppata con Spring Boot e PostgreSQL per la gestione di clienti, prodotti, materiali, ordini di lavorazione e preventivi all'interno di un'attività di lavorazione galvanica.
 
-The application provides REST APIs, JWT-based authentication, role-based authorization and automated quotation calculations.
+L'applicazione mette a disposizione REST API, un sistema di autenticazione basato su JWT, autorizzazioni differenziate in base ai ruoli degli utenti e calcoli automatici per la generazione dei preventivi.
 
 ## Technologies
 
@@ -19,95 +19,95 @@ The application provides REST APIs, JWT-based authentication, role-based authori
 
 ### User Management and Security
 
-- User registration and authentication.
-- JWT token generation and validation.
-- Password encryption using BCrypt.
-- Role-based access control.
-- Three user roles: ADMIN, MANAGER and OPERATOR.
-- User profile management and profile photo upload.
+- Registrazione e autenticazione degli utenti.
+- Generazione e validazione dei token JWT.
+- Crittografia delle password tramite BCrypt.
+- Controllo degli accessi basato sui ruoli.
+- Tre ruoli utente: ADMIN, MANAGER e OPERATOR.
+- Gestione del profilo utente e caricamento della foto profilo.
 
 ### Customer Management
 
-- Customer registration and management.
-- Customer search and duplicate checks.
+- Registrazione e gestione dei clienti.
+- Ricerca dei clienti e controllo dei duplicati.
 
 ### Product and Material Management
 
-- Product and category management.
-- Material catalogue management.
-- SKU and category validation.
+- Gestione dei prodotti e delle categorie.
+- Gestione del catalogo dei materiali.
+- Validazione di SKU e categorie.
 
 ### Work Order Management
 
-- Work order creation, modification and deletion.
-- Customer association.
-- Automatic delivery date calculation.
-- Filtering by status, customer and date.
-- Dynamic sorting.
-- Order statistics and total amount calculations.
+- Creazione, modifica ed eliminazione degli ordini di lavorazione.
+- Associazione degli ordini ai clienti.
+- Calcolo automatico delle date di consegna.
+- Filtri per stato, cliente e data.
+- Ordinamento dinamico dei risultati.
+- Statistiche sugli ordini e calcolo degli importi totali.
 
 ### Quotation Management
 
-- Quotation creation and management.
-- Addition and removal of quotation items.
-- Automatic calculation of material, labour and additional costs.
-- Configurable profit margin.
-- Automatic 13% surcharge on precious metal costs.
-- Quotation issue, acceptance and rejection.
+- Creazione e gestione dei preventivi.
+- Aggiunta e rimozione degli articoli dai preventivi.
+- Calcolo automatico dei costi dei materiali, della manodopera e dei costi aggiuntivi.
+- Margine di profitto configurabile.
+- Applicazione automatica di una maggiorazione del 13% sui costi dei metalli preziosi.
+- Emissione, accettazione e rifiuto dei preventivi.
 
 ### Additional Features
 
-- Notifications management.
-- Work item and quality control management.
-- External API integration for Italian holidays and precious metal prices.
+- Gestione delle notifiche.
+- Gestione delle lavorazioni e del controllo qualità.
+- Integrazione con API esterne per il recupero delle festività italiane e dei prezzi dei metalli preziosi.
 
 ## Database
 
-The application uses PostgreSQL and Spring Data JPA.
+L'applicazione utilizza PostgreSQL come database e Spring Data JPA per la gestione della persistenza dei dati.
 
-The database includes entities for users, customers, products, categories, materials, work orders, quotations, notifications and work items.
+Il database comprende entità dedicate a utenti, clienti, prodotti, categorie, materiali, ordini di lavorazione, preventivi, notifiche e lavorazioni.
 
-The work item model implements inheritance using the JOINED strategy.
+Il modello delle lavorazioni implementa una struttura di ereditarietà utilizzando la strategia JOINED.
 
 ## Requirements
 
-Before running the application, make sure you have installed:
+Prima di avviare l'applicazione, assicurarsi di avere installato:
 
 - Java JDK 21.
 - PostgreSQL.
-- Git (optional).
+- Git (opzionale).
 
 ## Database Configuration
 
-Create a PostgreSQL database named:
+Creare un database PostgreSQL denominato:
 
 `workflow_manager`
 
-Configure the database credentials using environment variables.
+Configurare le credenziali di accesso al database utilizzando le variabili d'ambiente.
 
-The application expects the following variable:
+L'applicazione richiede la seguente variabile:
 
 `DB_PASSWORD`
 
-The database connection is configured in:
+La connessione al database è configurata nel file:
 
 `src/main/resources/application.properties`
 
 ## Running the Application
 
-Clone the repository:
+Clonare il repository:
 
 ```bash
 git clone https://github.com/DDonoDD/workflow-manager.git
 ```
 
-Open the project directory:
+Aprire la cartella del progetto:
 
 ```bash
 cd workflow-manager
 ```
 
-Set the database password environment variable.
+Impostare la variabile d'ambiente contenente la password del database.
 
 PowerShell:
 
@@ -115,39 +115,39 @@ PowerShell:
 $env:DB_PASSWORD="your_database_password"
 ```
 
-Run the application using the Maven Wrapper:
+Avviare l'applicazione utilizzando Maven Wrapper:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-The backend will start locally on:
+Il backend sarà disponibile localmente all'indirizzo:
 
 `http://localhost:8080`
 
 ## API Authentication
 
-Most application endpoints require a valid JWT token.
+La maggior parte degli endpoint dell'applicazione richiede un token JWT valido.
 
-To access protected endpoints:
+Per accedere agli endpoint protetti:
 
-1. Register a user or log in.
-2. Retrieve the JWT token.
-3. Include the token in the Authorization header.
+1. Registrare un utente oppure effettuare il login.
+2. Recuperare il token JWT.
+3. Inserire il token nell'header Authorization della richiesta.
 
-Example:
+Esempio:
 
 ```http
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
-Access permissions depend on the assigned user role.
+I permessi di accesso dipendono dal ruolo assegnato all'utente.
 
 ## API Testing
 
-The REST APIs can be tested using Postman.
+Le REST API possono essere testate utilizzando Postman.
 
-Requests require the appropriate HTTP method, endpoint, request body and authentication token where applicable.
+Le richieste devono includere l'HTTP method appropriato, l'endpoint, il request body e il token di autenticazione, quando richiesto.
 
 ## Project Structure
 
@@ -177,4 +177,4 @@ workflow-manager/
 
 ## Author
 
-Developed as a final project for the EPICODE Computer Engineering and Artificial Intelligence programme.
+Progetto realizzato come lavoro finale del percorso di studi in Computer Engineering and Artificial Intelligence presso EPICODE.
