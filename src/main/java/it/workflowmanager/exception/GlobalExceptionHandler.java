@@ -4,11 +4,15 @@ import java.time.LocalDateTime;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import it.workflowmanager.dto.ErrorResponseDTO;
 
@@ -31,6 +35,41 @@ public class GlobalExceptionHandler {
                 400,
                 "Bad Request",
                 message,
+                LocalDateTime.now()
+        );
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErrorResponseDTO handleBadCredentials() {
+        return new ErrorResponseDTO(
+                401, "Unauthorized", "Email o password non valide.", LocalDateTime.now()
+        );
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponseDTO handleInvalidBody() {
+        return new ErrorResponseDTO(
+                400, "Bad Request", "Corpo della richiesta mancante o non valido.",
+                LocalDateTime.now()
+        );
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponseDTO handleMissingParameter(MissingServletRequestParameterException ex) {
+        return new ErrorResponseDTO(
+                400, "Bad Request", "Il parametro " + ex.getParameterName() + " è obbligatorio.",
+                LocalDateTime.now()
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponseDTO handleInvalidParameter(MethodArgumentTypeMismatchException ex) {
+        return new ErrorResponseDTO(
+                400, "Bad Request", "Valore non valido per il parametro " + ex.getName() + ".",
                 LocalDateTime.now()
         );
     }

@@ -3,14 +3,12 @@ package it.workflowmanager.config;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
@@ -74,8 +72,8 @@ public class SecurityConfig {
             )
 
             .exceptionHandling(exception -> exception
-                .authenticationEntryPoint(
-                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
+                .authenticationEntryPoint((request, response, ex) ->
+                    SecurityErrorResponse.unauthorized(response)
                 )
                 .accessDeniedHandler(customAccessDeniedHandler())
             )
@@ -95,9 +93,8 @@ public class SecurityConfig {
     @Bean
     public AccessDeniedHandler customAccessDeniedHandler() {
 
-        return (request, response, exception) -> {
-            response.setStatus(HttpStatus.FORBIDDEN.value());
-        };
+        return (request, response, exception) ->
+                SecurityErrorResponse.forbidden(response);
     }
 
     @Bean

@@ -56,7 +56,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             if (!jwtService.isTokenValid(jwt, userDetails.getUsername())) {
                 SecurityContextHolder.clearContext();
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                SecurityErrorResponse.unauthorized(response);
                 return;
             }
 
@@ -80,7 +80,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 | UsernameNotFoundException exception) {
 
             SecurityContextHolder.clearContext();
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            SecurityErrorResponse.unauthorized(response);
             return;
         }
 

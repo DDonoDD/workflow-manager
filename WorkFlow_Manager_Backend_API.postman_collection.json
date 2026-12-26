@@ -1635,7 +1635,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"quantityUsed\": 15.5\n}",
+              "raw": "{\n  \"quantityUsed\": 15.5,\n  \"workItemId\": 1,\n  \"materialId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1643,7 +1643,7 @@
               }
             },
             "url": {
-              "raw": "http://localhost:8080/api/work-item-materials?workItemId=1&materialId=1",
+              "raw": "http://localhost:8080/api/work-item-materials",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -1652,18 +1652,9 @@
               "path": [
                 "api",
                 "work-item-materials"
-              ],
-              "query": [
-                {
-                  "key": "workItemId",
-                  "value": "1"
-                },
-                {
-                  "key": "materialId",
-                  "value": "1"
-                }
               ]
-            }
+            },
+            "description": "Scegli una lavorazione e un materiale esistenti. Inserisci i loro ID nel corpo JSON insieme alla quantità utilizzata."
           },
           "response": []
         },
@@ -1680,7 +1671,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"quantityUsed\": 15.5\n}",
+              "raw": "{\n  \"quantityUsed\": 15.5,\n  \"workItemId\": 1,\n  \"materialId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1688,7 +1679,7 @@
               }
             },
             "url": {
-              "raw": "http://localhost:8080/api/work-item-materials/1?workItemId=1&materialId=1",
+              "raw": "http://localhost:8080/api/work-item-materials/1",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -1698,18 +1689,9 @@
                 "api",
                 "work-item-materials",
                 "1"
-              ],
-              "query": [
-                {
-                  "key": "workItemId",
-                  "value": "1"
-                },
-                {
-                  "key": "materialId",
-                  "value": "1"
-                }
               ]
-            }
+            },
+            "description": "Scegli una lavorazione e un materiale esistenti. Inserisci i loro ID nel corpo JSON insieme alla quantità utilizzata. Nell'URL inserisci l'ID dell'associazione restituito dalla creazione."
           },
           "response": []
         },

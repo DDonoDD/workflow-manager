@@ -1,8 +1,15 @@
 package it.workflowmanager.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
 public class LoginRequestDTO {
 
+    @NotBlank(message = "L'email è obbligatoria.")
+    @Email(message = "Inserire un indirizzo email valido.")
     private String email;
+
+    @NotBlank(message = "La password è obbligatoria.")
     private String password;
 
     public LoginRequestDTO() {
