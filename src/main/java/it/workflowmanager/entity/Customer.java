@@ -1,4 +1,3 @@
-
 package it.workflowmanager.entity;
 
 import jakarta.persistence.Entity;

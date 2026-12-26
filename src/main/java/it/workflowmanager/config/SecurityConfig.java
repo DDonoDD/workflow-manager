@@ -1,4 +1,3 @@
-
 package it.workflowmanager.config;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -49,6 +48,10 @@ public class SecurityConfig {
 
                 .requestMatchers("/api/auth/**").permitAll()
 
+                // Lettura pubblica delle immagini profilo
+                .requestMatchers("/uploads/profile-photos/**").permitAll()
+
+                // Gestione utenti riservata ad ADMIN
                 .requestMatchers("/api/users/**")
                     .hasRole("ADMIN")
 

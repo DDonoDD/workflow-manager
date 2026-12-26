@@ -1,9 +1,14 @@
 package it.workflowmanager.service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import it.workflowmanager.dto.OrderItemRequestDTO;
+import it.workflowmanager.dto.OrderItemResponseDTO;
 import it.workflowmanager.entity.OrderItem;
 import it.workflowmanager.entity.WorkOrder;
 import it.workflowmanager.entity.Product;
@@ -13,6 +18,7 @@ import it.workflowmanager.repository.ProductRepository;
 import it.workflowmanager.exception.ResourceNotFoundException;
 
 @Service
+@Transactional
 public class OrderItemService {
 
     private final OrderItemRepository orderItemRepository;
@@ -23,75 +29,196 @@ public class OrderItemService {
             OrderItemRepository orderItemRepository,
             WorkOrderRepository workOrderRepository,
             ProductRepository productRepository) {
+
         this.orderItemRepository = orderItemRepository;
         this.workOrderRepository = workOrderRepository;
         this.productRepository = productRepository;
     }
 
-    public List<OrderItem> getAllOrderItems() {
-        return orderItemRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<OrderItemResponseDTO> getAllOrderItems() {
+        return orderItemRepository.findAll()
+                .stream()
+                .map(this::mapToResponseDTO)
+                .toList();
     }
 
-    public OrderItem getOrderItemById(Long id) {
+    @Transactional(readOnly = true)
+    public OrderItemResponseDTO getOrderItemById(Long id) {
+        return mapToResponseDTO(findOrderItem(id));
+    }
+
+    // CREAZIONE RIGA ORDINE
+
+    public OrderItemResponseDTO createOrderItem(OrderItemRequestDTO request) {
+
+        validateQuantity(request.quantity());
+
+        WorkOrder workOrder = workOrderRepository.findById(request.workOrderId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Ordine di lavorazione non trovato con ID: "
+                                + request.workOrderId()));
+
+        Product product = findActiveProduct(request.productId());
+
+        OrderItem orderItem = new OrderItem();
+
+        orderItem.setQuantity(request.quantity());
+        orderItem.setUnitPrice(product.getPrice());
+        orderItem.setSubtotal(
+                calculateSubtotal(request.quantity(), product.getPrice()));
+
+        orderItem.setWorkOrder(workOrder);
+        orderItem.setProduct(product);
+
+        OrderItem saved = orderItemRepository.save(orderItem);
+
+        recalculateWorkOrderTotal(workOrder.getId());
+
+        return mapToResponseDTO(saved);
+    }
+
+    // AGGIORNAMENTO RIGA ORDINE
+
+    public OrderItemResponseDTO updateOrderItem(
+            Long id,
+            OrderItemRequestDTO request) {
+
+        validateQuantity(request.quantity());
+
+        OrderItem orderItem = findOrderItem(id);
+
+        Long previousWorkOrderId = orderItem.getWorkOrder().getId();
+
+        WorkOrder workOrder = workOrderRepository.findById(request.workOrderId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Ordine di lavorazione non trovato con ID: "
+                                + request.workOrderId()));
+
+        Product product = findActiveProduct(request.productId());
+
+        orderItem.setQuantity(request.quantity());
+        orderItem.setUnitPrice(product.getPrice());
+
+        orderItem.setSubtotal(
+                calculateSubtotal(request.quantity(), product.getPrice()));
+
+        orderItem.setWorkOrder(workOrder);
+        orderItem.setProduct(product);
+
+        OrderItem updated = orderItemRepository.save(orderItem);
+
+        // Aggiorna il totale dell'ordine precedente
+        recalculateWorkOrderTotal(previousWorkOrderId);
+
+        // Aggiorna anche il nuovo ordine, se diverso
+        if (!previousWorkOrderId.equals(workOrder.getId())) {
+            recalculateWorkOrderTotal(workOrder.getId());
+        }
+
+        return mapToResponseDTO(updated);
+    }
+
+    // ELIMINAZIONE RIGA ORDINE
+
+    public void deleteOrderItem(Long id) {
+
+        OrderItem orderItem = findOrderItem(id);
+
+        Long workOrderId = orderItem.getWorkOrder().getId();
+
+        orderItemRepository.delete(orderItem);
+
+        recalculateWorkOrderTotal(workOrderId);
+    }
+
+    // RICALCOLO AUTOMATICO TOTALE ORDINE
+
+    private void recalculateWorkOrderTotal(Long workOrderId) {
+
+        WorkOrder workOrder = workOrderRepository.findById(workOrderId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Ordine di lavorazione non trovato con ID: "
+                                + workOrderId));
+
+        BigDecimal totalAmount =
+                orderItemRepository.calculateTotalByWorkOrderId(workOrderId);
+
+        if (totalAmount == null) {
+            totalAmount = BigDecimal.ZERO;
+        }
+
+        workOrder.setTotalAmount(
+                totalAmount.setScale(2, RoundingMode.HALF_UP));
+
+        workOrderRepository.save(workOrder);
+    }
+
+    // RICERCA RIGA ORDINE
+
+    private OrderItem findOrderItem(Long id) {
         return orderItemRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Riga ordine non trovata con ID: " + id));
     }
 
-    public OrderItem createOrderItem(OrderItem orderItem) {
+    // VALIDAZIONE PRODOTTO
 
-        if (orderItem.getWorkOrder() != null) {
-            WorkOrder workOrder = workOrderRepository.findById(
-                    orderItem.getWorkOrder().getId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "Ordine di lavorazione non trovato"));
+    private Product findActiveProduct(Long productId) {
 
-            orderItem.setWorkOrder(workOrder);
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Prodotto non trovato con ID: " + productId));
+
+        if (!product.isActive()) {
+            throw new IllegalStateException(
+                    "Il prodotto selezionato non è attivo.");
         }
 
-        if (orderItem.getProduct() != null) {
-            Product product = productRepository.findById(
-                    orderItem.getProduct().getId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "Prodotto non trovato"));
-
-            orderItem.setProduct(product);
+        if (product.getPrice() == null
+                || product.getPrice().compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalStateException(
+                    "Il prezzo del prodotto non è valido.");
         }
 
-        return orderItemRepository.save(orderItem);
+        return product;
     }
 
-    public OrderItem updateOrderItem(Long id, OrderItem orderItemData) {
+    // VALIDAZIONE QUANTITÀ
 
-        OrderItem orderItem = getOrderItemById(id);
+    private void validateQuantity(Integer quantity) {
 
-        orderItem.setQuantity(orderItemData.getQuantity());
-        orderItem.setUnitPrice(orderItemData.getUnitPrice());
-        orderItem.setSubtotal(orderItemData.getSubtotal());
-
-        if (orderItemData.getWorkOrder() != null) {
-            WorkOrder workOrder = workOrderRepository.findById(
-                    orderItemData.getWorkOrder().getId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "Ordine di lavorazione non trovato"));
-
-            orderItem.setWorkOrder(workOrder);
+        if (quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "La quantità deve essere maggiore di zero.");
         }
-
-        if (orderItemData.getProduct() != null) {
-            Product product = productRepository.findById(
-                    orderItemData.getProduct().getId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "Prodotto non trovato"));
-
-            orderItem.setProduct(product);
-        }
-
-        return orderItemRepository.save(orderItem);
     }
 
-    public void deleteOrderItem(Long id) {
-        OrderItem orderItem = getOrderItemById(id);
-        orderItemRepository.delete(orderItem);
+    // CALCOLO SUBTOTALE
+
+    private BigDecimal calculateSubtotal(
+            Integer quantity,
+            BigDecimal unitPrice) {
+
+        return unitPrice
+                .multiply(BigDecimal.valueOf(quantity))
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    // MAPPATURA DTO
+
+    private OrderItemResponseDTO mapToResponseDTO(OrderItem orderItem) {
+
+        return new OrderItemResponseDTO(
+                orderItem.getId(),
+                orderItem.getQuantity(),
+                orderItem.getUnitPrice(),
+                orderItem.getSubtotal(),
+                orderItem.getWorkOrder().getId(),
+                orderItem.getWorkOrder().getOrderNumber(),
+                orderItem.getProduct().getId(),
+                orderItem.getProduct().getName(),
+                orderItem.getProduct().getSku()
+        );
     }
 }

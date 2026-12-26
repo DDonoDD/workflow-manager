@@ -1,4 +1,3 @@
-
 package it.workflowmanager.entity;
 
 import java.time.LocalDateTime;
@@ -13,18 +12,23 @@ public class Notification {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, length = 255)
     private String title;
 
+    @Column(nullable = false, length = 2000)
     private String message;
 
+    @Column(nullable = false, length = 50)
     private String type;
 
-    private boolean read;
+    @Column(nullable = false)
+    private boolean read = false;
 
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     public Notification() {

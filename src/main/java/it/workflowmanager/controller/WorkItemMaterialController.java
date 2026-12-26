@@ -1,11 +1,13 @@
-
 package it.workflowmanager.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import it.workflowmanager.entity.WorkItemMaterial;
+import jakarta.validation.Valid;
+import it.workflowmanager.dto.WorkItemMaterialRequestDTO;
+import it.workflowmanager.dto.WorkItemMaterialResponseDTO;
 import it.workflowmanager.service.WorkItemMaterialService;
 
 @RestController
@@ -14,42 +16,38 @@ public class WorkItemMaterialController {
 
     private final WorkItemMaterialService workItemMaterialService;
 
-    public WorkItemMaterialController(WorkItemMaterialService workItemMaterialService) {
+    public WorkItemMaterialController(
+            WorkItemMaterialService workItemMaterialService) {
         this.workItemMaterialService = workItemMaterialService;
     }
 
     @GetMapping
-    public List<WorkItemMaterial> getAllWorkItemMaterials() {
+    public List<WorkItemMaterialResponseDTO> getAllWorkItemMaterials() {
         return workItemMaterialService.getAllWorkItemMaterials();
     }
 
     @GetMapping("/{id}")
-    public WorkItemMaterial getWorkItemMaterialById(@PathVariable Long id) {
+    public WorkItemMaterialResponseDTO getWorkItemMaterialById(
+            @PathVariable Long id) {
         return workItemMaterialService.getWorkItemMaterialById(id);
     }
 
     @PostMapping
-    public WorkItemMaterial createWorkItemMaterial(
-            @RequestBody WorkItemMaterial workItemMaterial,
-            @RequestParam Long workItemId,
-            @RequestParam Long materialId) {
-
-        return workItemMaterialService.createWorkItemMaterial(
-                workItemMaterial, workItemId, materialId);
+    @ResponseStatus(HttpStatus.CREATED)
+    public WorkItemMaterialResponseDTO createWorkItemMaterial(
+            @Valid @RequestBody WorkItemMaterialRequestDTO request) {
+        return workItemMaterialService.createWorkItemMaterial(request);
     }
 
     @PutMapping("/{id}")
-    public WorkItemMaterial updateWorkItemMaterial(
+    public WorkItemMaterialResponseDTO updateWorkItemMaterial(
             @PathVariable Long id,
-            @RequestBody WorkItemMaterial workItemMaterial,
-            @RequestParam Long workItemId,
-            @RequestParam Long materialId) {
-
-        return workItemMaterialService.updateWorkItemMaterial(
-                id, workItemMaterial, workItemId, materialId);
+            @Valid @RequestBody WorkItemMaterialRequestDTO request) {
+        return workItemMaterialService.updateWorkItemMaterial(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteWorkItemMaterial(@PathVariable Long id) {
         workItemMaterialService.deleteWorkItemMaterial(id);
     }

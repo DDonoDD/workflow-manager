@@ -2,18 +2,17 @@ package it.workflowmanager.controller;
 
 import java.util.List;
 
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import it.workflowmanager.entity.WorkItem;
+import jakarta.validation.Valid;
+
+import it.workflowmanager.dto.WorkItemResponseDTO;
+import it.workflowmanager.dto.PlatingWorkItemRequestDTO;
+import it.workflowmanager.dto.QualityControlWorkItemRequestDTO;
 import it.workflowmanager.service.WorkItemService;
 
 @RestController
+@RequestMapping("/api/work-items")
 public class WorkItemController {
 
     private final WorkItemService workItemService;
@@ -22,29 +21,54 @@ public class WorkItemController {
         this.workItemService = workItemService;
     }
 
-    @GetMapping("/api/work-items")
-    public List<WorkItem> getAllWorkItems() {
+    // GET ALL
+    @GetMapping
+    public List<WorkItemResponseDTO> getAllWorkItems() {
         return workItemService.getAllWorkItems();
     }
 
-    @GetMapping("/api/work-items/{id}")
-    public WorkItem getWorkItemById(@PathVariable Long id) {
+    // GET BY ID
+    @GetMapping("/{id}")
+    public WorkItemResponseDTO getWorkItemById(@PathVariable Long id) {
         return workItemService.getWorkItemById(id);
     }
 
-    @PostMapping("/api/work-items")
-    public WorkItem createWorkItem(@RequestBody WorkItem workItem) {
-        return workItemService.createWorkItem(workItem);
+    // CREATE PLATING
+    @PostMapping("/plating")
+    public WorkItemResponseDTO createPlatingWorkItem(
+            @Valid @RequestBody PlatingWorkItemRequestDTO request) {
+
+        return workItemService.createPlatingWorkItem(request);
     }
 
-    @PutMapping("/api/work-items/{id}")
-    public WorkItem updateWorkItem(
+    // CREATE QUALITY CONTROL
+    @PostMapping("/quality-control")
+    public WorkItemResponseDTO createQualityControlWorkItem(
+            @Valid @RequestBody QualityControlWorkItemRequestDTO request) {
+
+        return workItemService.createQualityControlWorkItem(request);
+    }
+
+    // UPDATE PLATING
+    @PutMapping("/{id}/plating")
+    public WorkItemResponseDTO updatePlatingWorkItem(
             @PathVariable Long id,
-            @RequestBody WorkItem workItemData) {
-        return workItemService.updateWorkItem(id, workItemData);
+            @Valid @RequestBody PlatingWorkItemRequestDTO request) {
+
+        return workItemService.updatePlatingWorkItem(id, request);
     }
 
-    @DeleteMapping("/api/work-items/{id}")
+    // UPDATE QUALITY CONTROL
+    @PutMapping("/{id}/quality-control")
+    public WorkItemResponseDTO updateQualityControlWorkItem(
+            @PathVariable Long id,
+            @Valid @RequestBody QualityControlWorkItemRequestDTO request) {
+
+        return workItemService.updateQualityControlWorkItem(id, request);
+    }
+
+    // DELETE
+    @DeleteMapping("/{id}")
     public void deleteWorkItem(@PathVariable Long id) {
         workItemService.deleteWorkItem(id);
     }

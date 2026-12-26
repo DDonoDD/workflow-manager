@@ -7,16 +7,25 @@ public class UserResponseDTO {
     private String lastName;
     private String email;
     private String profilePhoto;
+    private String role;
 
     public UserResponseDTO() {
     }
 
-    public UserResponseDTO(Long id, String firstName, String lastName, String email, String profilePhoto) {
+    public UserResponseDTO(
+            Long id,
+            String firstName,
+            String lastName,
+            String email,
+            String profilePhoto,
+            String role) {
+
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.profilePhoto = profilePhoto;
+        this.role = role;
     }
 
     public Long getId() {
@@ -57,5 +66,13 @@ public class UserResponseDTO {
 
     public void setProfilePhoto(String profilePhoto) {
         this.profilePhoto = profilePhoto;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }

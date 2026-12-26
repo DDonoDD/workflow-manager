@@ -1,4 +1,3 @@
-
 package it.workflowmanager.entity;
 
 import java.math.BigDecimal;
@@ -24,8 +23,6 @@ public class QuoteItem {
     private String description;
     private String metalSymbol;
     private BigDecimal quantityInGrams;
-    private BigDecimal purityPercentage;
-    private BigDecimal lossPercentage;
     private BigDecimal appliedPricePerGram;
 
     private BigDecimal materialSurchargePercentage = BigDecimal.ZERO;
@@ -75,22 +72,6 @@ public class QuoteItem {
 
     public void setQuantityInGrams(BigDecimal quantityInGrams) {
         this.quantityInGrams = quantityInGrams;
-    }
-
-    public BigDecimal getPurityPercentage() {
-        return purityPercentage;
-    }
-
-    public void setPurityPercentage(BigDecimal purityPercentage) {
-        this.purityPercentage = purityPercentage;
-    }
-
-    public BigDecimal getLossPercentage() {
-        return lossPercentage;
-    }
-
-    public void setLossPercentage(BigDecimal lossPercentage) {
-        this.lossPercentage = lossPercentage;
     }
 
     public BigDecimal getAppliedPricePerGram() {

@@ -1,4 +1,3 @@
-
 package it.workflowmanager.service;
 
 import org.springframework.security.authentication.AuthenticationManager;

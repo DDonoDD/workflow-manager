@@ -1,11 +1,13 @@
-
 package it.workflowmanager.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import it.workflowmanager.entity.Notification;
+import jakarta.validation.Valid;
+import it.workflowmanager.dto.NotificationRequestDTO;
+import it.workflowmanager.dto.NotificationResponseDTO;
 import it.workflowmanager.service.NotificationService;
 
 @RestController
@@ -18,34 +20,56 @@ public class NotificationController {
         this.notificationService = notificationService;
     }
 
+    // ELENCO NOTIFICHE
     @GetMapping
-    public List<Notification> getAllNotifications() {
+    public List<NotificationResponseDTO> getAllNotifications() {
         return notificationService.getAllNotifications();
     }
 
+    // NOTIFICHE NON LETTE
+    @GetMapping("/unread")
+    public List<NotificationResponseDTO> getUnreadNotifications() {
+        return notificationService.getUnreadNotifications();
+    }
+
+    // SINGOLA NOTIFICA
     @GetMapping("/{id}")
-    public Notification getNotificationById(@PathVariable Long id) {
+    public NotificationResponseDTO getNotificationById(
+            @PathVariable Long id) {
+
         return notificationService.getNotificationById(id);
     }
 
+    // CREAZIONE
     @PostMapping
-    public Notification createNotification(
-            @RequestBody Notification notification,
-            @RequestParam Long userId) {
-        return notificationService.createNotification(notification, userId);
+    @ResponseStatus(HttpStatus.CREATED)
+    public NotificationResponseDTO createNotification(
+            @Valid @RequestBody NotificationRequestDTO request) {
+
+        return notificationService.createNotification(request);
     }
 
+    // AGGIORNAMENTO
     @PutMapping("/{id}")
-    public Notification updateNotification(
+    public NotificationResponseDTO updateNotification(
             @PathVariable Long id,
-            @RequestBody Notification notification,
-            @RequestParam Long userId) {
-        return notificationService.updateNotification(id, notification, userId);
+            @Valid @RequestBody NotificationRequestDTO request) {
+
+        return notificationService.updateNotification(id, request);
     }
 
+    // SEGNARE COME LETTA
+    @PatchMapping("/{id}/read")
+    public NotificationResponseDTO markAsRead(@PathVariable Long id) {
+
+        return notificationService.markAsRead(id);
+    }
+
+    // ELIMINAZIONE
     @DeleteMapping("/{id}")
-    public String deleteNotification(@PathVariable Long id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteNotification(@PathVariable Long id) {
+
         notificationService.deleteNotification(id);
-        return "Notification deleted successfully";
     }
 }

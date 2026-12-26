@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import it.workflowmanager.entity.WorkOrder;
+import jakarta.validation.Valid;
+import it.workflowmanager.dto.WorkOrderRequestDTO;
+import it.workflowmanager.dto.WorkOrderResponseDTO;
 import it.workflowmanager.service.WorkOrderService;
 
 @RestController
@@ -28,25 +30,26 @@ public class WorkOrderController {
     // CRUD
 
     @GetMapping("/api/work-orders")
-    public List<WorkOrder> getAllWorkOrders() {
+    public List<WorkOrderResponseDTO> getAllWorkOrders() {
         return workOrderService.getAllWorkOrders();
     }
 
     @GetMapping("/api/work-orders/{id}")
-    public WorkOrder getWorkOrderById(@PathVariable Long id) {
+    public WorkOrderResponseDTO getWorkOrderById(@PathVariable Long id) {
         return workOrderService.getWorkOrderById(id);
     }
 
     @PostMapping("/api/work-orders")
-    public WorkOrder createWorkOrder(@RequestBody WorkOrder workOrder) {
-        return workOrderService.createWorkOrder(workOrder);
+    public WorkOrderResponseDTO createWorkOrder(
+            @Valid @RequestBody WorkOrderRequestDTO request) {
+        return workOrderService.createWorkOrder(request);
     }
 
     @PutMapping("/api/work-orders/{id}")
-    public WorkOrder updateWorkOrder(
+    public WorkOrderResponseDTO updateWorkOrder(
             @PathVariable Long id,
-            @RequestBody WorkOrder workOrderData) {
-        return workOrderService.updateWorkOrder(id, workOrderData);
+            @Valid @RequestBody WorkOrderRequestDTO request) {
+        return workOrderService.updateWorkOrder(id, request);
     }
 
     @DeleteMapping("/api/work-orders/{id}")
@@ -57,46 +60,49 @@ public class WorkOrderController {
     // RICERCHE E FILTRI
 
     @GetMapping("/api/work-orders/search")
-    public List<WorkOrder> searchByOrderNumber(
+    public List<WorkOrderResponseDTO> searchByOrderNumber(
             @RequestParam String orderNumber) {
         return workOrderService.searchByOrderNumber(orderNumber);
     }
 
     @GetMapping("/api/work-orders/by-status")
-    public List<WorkOrder> getWorkOrdersByStatus(
+    public List<WorkOrderResponseDTO> getWorkOrdersByStatus(
             @RequestParam String status) {
         return workOrderService.getWorkOrdersByStatus(status);
     }
 
     @GetMapping("/api/work-orders/by-customer/{customerId}")
-    public List<WorkOrder> getWorkOrdersByCustomer(
+    public List<WorkOrderResponseDTO> getWorkOrdersByCustomer(
             @PathVariable Long customerId) {
         return workOrderService.getWorkOrdersByCustomer(customerId);
     }
 
     @GetMapping("/api/work-orders/by-order-date")
-    public List<WorkOrder> getWorkOrdersByOrderDateRange(
+    public List<WorkOrderResponseDTO> getWorkOrdersByOrderDateRange(
             @RequestParam LocalDate startDate,
             @RequestParam LocalDate endDate) {
-        return workOrderService.getWorkOrdersByOrderDateRange(startDate, endDate);
+        return workOrderService.getWorkOrdersByOrderDateRange(
+                startDate, endDate);
     }
 
     @GetMapping("/api/work-orders/by-delivery-date")
-    public List<WorkOrder> getWorkOrdersByDeliveryDateRange(
+    public List<WorkOrderResponseDTO> getWorkOrdersByDeliveryDateRange(
             @RequestParam LocalDate startDate,
             @RequestParam LocalDate endDate) {
-        return workOrderService.getWorkOrdersByDeliveryDateRange(startDate, endDate);
+        return workOrderService.getWorkOrdersByDeliveryDateRange(
+                startDate, endDate);
     }
 
     @GetMapping("/api/work-orders/search-by-status-and-customer")
-    public List<WorkOrder> getWorkOrdersByStatusAndCustomer(
+    public List<WorkOrderResponseDTO> getWorkOrdersByStatusAndCustomer(
             @RequestParam String status,
             @RequestParam Long customerId) {
-        return workOrderService.getWorkOrdersByStatusAndCustomer(status, customerId);
+        return workOrderService.getWorkOrdersByStatusAndCustomer(
+                status, customerId);
     }
 
     @GetMapping("/api/work-orders/minimum-amount")
-    public List<WorkOrder> getWorkOrdersWithMinimumAmount(
+    public List<WorkOrderResponseDTO> getWorkOrdersWithMinimumAmount(
             @RequestParam BigDecimal amount) {
         return workOrderService.getWorkOrdersWithMinimumAmount(amount);
     }
@@ -104,7 +110,7 @@ public class WorkOrderController {
     // ORDINAMENTO DINAMICO
 
     @GetMapping("/api/work-orders/sorted")
-    public List<WorkOrder> getWorkOrdersSorted(
+    public List<WorkOrderResponseDTO> getWorkOrdersSorted(
             @RequestParam(defaultValue = "orderDate") String sortBy,
             @RequestParam(defaultValue = "desc") String direction) {
         return workOrderService.getWorkOrdersSorted(sortBy, direction);

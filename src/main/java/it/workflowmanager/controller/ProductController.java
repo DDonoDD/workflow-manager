@@ -1,20 +1,26 @@
-
 package it.workflowmanager.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import it.workflowmanager.entity.Product;
+import jakarta.validation.Valid;
+
+import it.workflowmanager.dto.ProductRequestDTO;
+import it.workflowmanager.dto.ProductResponseDTO;
 import it.workflowmanager.service.ProductService;
 
 @RestController
+@RequestMapping("/api/products")
 public class ProductController {
 
     private final ProductService productService;
@@ -23,29 +29,32 @@ public class ProductController {
         this.productService = productService;
     }
 
-    @GetMapping("/api/products")
-    public List<Product> getAllProducts() {
+    @GetMapping
+    public List<ProductResponseDTO> getAllProducts() {
         return productService.getAllProducts();
     }
 
-    @GetMapping("/api/products/{id}")
-    public Product getProductById(@PathVariable Long id) {
+    @GetMapping("/{id}")
+    public ProductResponseDTO getProductById(@PathVariable Long id) {
         return productService.getProductById(id);
     }
 
-    @PostMapping("/api/products")
-    public Product createProduct(@RequestBody Product product) {
-        return productService.createProduct(product);
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProductResponseDTO createProduct(
+            @Valid @RequestBody ProductRequestDTO request) {
+        return productService.createProduct(request);
     }
 
-    @PutMapping("/api/products/{id}")
-    public Product updateProduct(
+    @PutMapping("/{id}")
+    public ProductResponseDTO updateProduct(
             @PathVariable Long id,
-            @RequestBody Product product) {
-        return productService.updateProduct(id, product);
+            @Valid @RequestBody ProductRequestDTO request) {
+        return productService.updateProduct(id, request);
     }
 
-    @DeleteMapping("/api/products/{id}")
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
     }

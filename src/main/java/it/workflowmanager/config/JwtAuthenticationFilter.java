@@ -1,4 +1,3 @@
-
 package it.workflowmanager.config;
 
 import java.io.IOException;

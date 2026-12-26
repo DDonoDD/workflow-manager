@@ -1,4 +1,3 @@
-
 package it.workflowmanager.repository;
 
 import java.math.BigDecimal;

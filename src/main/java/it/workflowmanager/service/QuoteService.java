@@ -1,4 +1,3 @@
-
 package it.workflowmanager.service;
 
 import java.math.BigDecimal;
@@ -160,7 +159,14 @@ public class QuoteService {
 
     // CREAZIONE BOZZA
 
+
     public Quote createDraft(Long customerId, LocalDate validUntil) {
+
+    // VALIDAZIONE DATA DI SCADENZA
+    if (validUntil == null || validUntil.isBefore(LocalDate.now())) {
+        throw new IllegalArgumentException(
+                "La data di scadenza non può essere nel passato.");
+    }
 
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -339,6 +345,12 @@ public class QuoteService {
         Quote quote = getQuoteById(quoteId);
 
         checkDraft(quote);
+
+        if (quote.getValidUntil() == null
+        || quote.getValidUntil().isBefore(LocalDate.now())) {
+           throw new IllegalStateException(
+            "Non è possibile emettere un preventivo scaduto.");
+}
 
         List<QuoteItem> items =
                 quoteItemRepository.findByQuote_Id(quoteId);
