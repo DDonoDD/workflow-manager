@@ -20,7 +20,6 @@ import it.workflowmanager.dto.UserRequestDTO;
 import it.workflowmanager.dto.UserUpdateRequestDTO;
 import it.workflowmanager.dto.UserResponseDTO;
 import it.workflowmanager.dto.RoleUpdateRequestDTO;
-import it.workflowmanager.entity.enums.Role;
 import it.workflowmanager.service.UserService;
 import jakarta.validation.Valid;
 

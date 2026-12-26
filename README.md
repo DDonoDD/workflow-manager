@@ -18,6 +18,7 @@ The application provides REST APIs, JWT-based authentication, role-based authori
 ## Main Features
 
 ### User Management and Security
+
 - User registration and authentication.
 - JWT token generation and validation.
 - Password encryption using BCrypt.
@@ -26,15 +27,18 @@ The application provides REST APIs, JWT-based authentication, role-based authori
 - User profile management and profile photo upload.
 
 ### Customer Management
+
 - Customer registration and management.
 - Customer search and duplicate checks.
 
 ### Product and Material Management
+
 - Product and category management.
 - Material catalogue management.
 - SKU and category validation.
 
 ### Work Order Management
+
 - Work order creation, modification and deletion.
 - Customer association.
 - Automatic delivery date calculation.
@@ -43,6 +47,7 @@ The application provides REST APIs, JWT-based authentication, role-based authori
 - Order statistics and total amount calculations.
 
 ### Quotation Management
+
 - Quotation creation and management.
 - Addition and removal of quotation items.
 - Automatic calculation of material, labour and additional costs.
@@ -51,6 +56,7 @@ The application provides REST APIs, JWT-based authentication, role-based authori
 - Quotation issue, acceptance and rejection.
 
 ### Additional Features
+
 - Notifications management.
 - Work item and quality control management.
 - External API integration for Italian holidays and precious metal prices.
@@ -92,7 +98,7 @@ The database connection is configured in:
 Clone the repository:
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/DDonoDD/workflow-manager.git
 ```
 
 Open the project directory:
@@ -111,7 +117,7 @@ $env:DB_PASSWORD="your_database_password"
 
 Run the application using the Maven Wrapper:
 
-```bash
+```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -151,12 +157,12 @@ workflow-manager/
 │   ├── main/
 │   │   ├── java/
 │   │   │   └── it/workflowmanager/
+│   │   │       ├── config/
 │   │   │       ├── controller/
 │   │   │       ├── service/
 │   │   │       ├── repository/
 │   │   │       ├── entity/
 │   │   │       ├── dto/
-│   │   │       ├── security/
 │   │   │       ├── exception/
 │   │   │       └── integration/
 │   │   └── resources/
